@@ -263,6 +263,47 @@ void main() {
     test('沒有支出時回空清單，不會除以 0', () {
       expect(categoryTotals([], 'TWD'), isEmpty);
     });
+
+    test('我分攤的：只算自己那一份，跟我無關的分類不出現', () {
+      final totals = categoryTotals(
+        [
+          expense(id: 'e1', amount: 1000, paidBy: 'b', splits: {'a': 400, 'b': 600}),
+          expense(
+            id: 'e2',
+            amount: 300,
+            paidBy: 'a',
+            splits: {'b': 300},
+            category: ExpenseCategory.stay,
+          ),
+        ],
+        'TWD',
+        scope: CategoryScope.myShare,
+        uid: 'a',
+        memberOrder: ['a', 'b'],
+      );
+      expect(totals.map((t) => (t.category, t.total)).toList(),
+          [(ExpenseCategory.food, 400)]);
+    });
+
+    test('我先付的：算自己付出去的整筆', () {
+      final totals = categoryTotals(
+        [
+          expense(id: 'e1', amount: 1000, paidBy: 'b', splits: {'a': 400, 'b': 600}),
+          expense(
+            id: 'e2',
+            amount: 300,
+            paidBy: 'a',
+            splits: {'b': 300},
+            category: ExpenseCategory.stay,
+          ),
+        ],
+        'TWD',
+        scope: CategoryScope.myPaid,
+        uid: 'a',
+      );
+      expect(totals.map((t) => (t.category, t.total)).toList(),
+          [(ExpenseCategory.stay, 300)]);
+    });
   });
 
   group('categoryFrom', () {

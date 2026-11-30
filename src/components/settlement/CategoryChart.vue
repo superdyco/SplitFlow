@@ -4,19 +4,42 @@ import type { Chart } from "chart.js";
 import type { Expense } from "@/types/expense";
 import { categoryMeta } from "@/types/expense";
 import { formatAmount } from "@/utils/currency";
-import { categoryTotals } from "@/utils/categoryTotals";
+import { categoryTotals, type CategoryScope } from "@/utils/categoryTotals";
 
 const props = defineProps<{
   expenses: Expense[];
   currency: string;
+  /** 目前的使用者，「我分攤的」「我先付的」看的是這個人。 */
+  uid: string;
+  /** 跟結算傳給 `settleExpenses` 的是同一份。 */
+  memberOrder: string[];
 }>();
+
+const SCOPES: { value: CategoryScope; label: string }[] = [
+  { value: "all", label: "全部" },
+  { value: "myShare", label: "我分攤的" },
+  { value: "myPaid", label: "我先付的" }
+];
+
+const scope = ref<CategoryScope>("all");
 
 const canvas = ref<HTMLCanvasElement | null>(null);
 /** shallowRef：Chart 實例不需要深層響應，包進 reactive 反而會拖慢重繪。 */
 const chart = shallowRef<Chart | null>(null);
 const failed = ref(false);
 
-const rows = computed(() => categoryTotals(props.expenses, props.currency));
+/** 全部都沒有匯率、或根本沒有支出時整張卡不出現 —— 切換鍵也不用給。 */
+const hasAny = computed(() => categoryTotals(props.expenses, props.currency).length > 0);
+
+const rows = computed(() =>
+  categoryTotals(props.expenses, props.currency, {
+    scope: scope.value,
+    uid: props.uid,
+    memberOrder: props.memberOrder
+  })
+);
+
+const sum = computed(() => rows.value.reduce((total, row) => total + row.total, 0));
 
 const labels = computed(() => rows.value.map(row => categoryMeta(row.category).label));
 const values = computed(() => rows.value.map(row => row.total));
@@ -32,7 +55,12 @@ const summary = computed(() => {
 });
 
 async function render() {
-  if (!canvas.value || !rows.value.length) return;
+  if (!canvas.value || !rows.value.length) {
+    // 切到一個沒有資料的模式，canvas 會被拿掉，舊圖表要一起收掉。
+    chart.value?.destroy();
+    chart.value = null;
+    return;
+  }
 
   let ChartJS: typeof Chart;
   try {
@@ -113,19 +141,42 @@ onBeforeUnmount(() => chart.value?.destroy());
 </script>
 
 <template>
-  <section v-if="rows.length" class="card stack">
+  <section v-if="hasAny" class="card stack">
     <div class="spread">
       <strong class="section-title">各分類支出</strong>
       <span class="tiny">{{ currency }}</span>
     </div>
 
-    <p v-if="failed" class="tiny warn">圖表載入失敗，下面的金額仍然正確。</p>
+    <div class="seg scopes" role="group" aria-label="要看誰的支出">
+      <button
+        v-for="item in SCOPES"
+        :key="item.value"
+        type="button"
+        class="seg-item"
+        :class="{ active: scope === item.value }"
+        :aria-pressed="scope === item.value"
+        @click="scope = item.value"
+      >
+        {{ item.label }}
+      </button>
+    </div>
 
-    <div v-else class="plot" :style="{ height: `${rows.length * 38 + 44}px` }">
+    <p v-if="!rows.length" class="tiny">
+      {{ scope === "myPaid" ? "你還沒有先付過任何一筆。" : "沒有你要分攤的支出。" }}
+    </p>
+
+    <div v-if="rows.length && scope !== 'all'" class="spread">
+      <span>合計</span>
+      <strong class="figure">{{ formatAmount(sum, currency) }}</strong>
+    </div>
+
+    <p v-if="failed && rows.length" class="tiny warn">圖表載入失敗，下面的金額仍然正確。</p>
+
+    <div v-else-if="rows.length" class="plot" :style="{ height: `${rows.length * 38 + 44}px` }">
       <canvas ref="canvas" role="img" :aria-label="summary"></canvas>
     </div>
 
-    <ul class="legend tiny">
+    <ul v-if="rows.length" class="legend tiny">
       <li v-for="row in rows" :key="row.category">
         <span>{{ categoryMeta(row.category).icon }} {{ categoryMeta(row.category).label }}</span>
         <span class="figure">
@@ -138,6 +189,15 @@ onBeforeUnmount(() => chart.value?.destroy());
 </template>
 
 <style scoped>
+/* 三段平分整列，跟 app 的切換鍵一樣寬。 */
+.scopes {
+  display: flex;
+}
+
+.scopes .seg-item {
+  flex: 1;
+}
+
 .plot {
   position: relative;
   width: 100%;

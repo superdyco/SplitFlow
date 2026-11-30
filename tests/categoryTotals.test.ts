@@ -62,4 +62,22 @@ describe("categoryTotals", () => {
     const b = categoryTotals([expense("food", 10000), expense("stay", 10000)], "TWD");
     expect(a.map(item => item.category)).toEqual(b.map(item => item.category));
   });
+
+  describe("只看自己", () => {
+    // e1：b 先付 1000，a 分 400、b 分 600。e2：a 先付 300，全部算 b 的。
+    const shared = [
+      { ...expense("food", 1000), paidBy: "b", splits: { a: 400, b: 600 } },
+      { ...expense("stay", 300), paidBy: "a", splits: { b: 300 } }
+    ] as Expense[];
+
+    it("我分攤的：只算自己那一份，跟我無關的分類不出現", () => {
+      const result = categoryTotals(shared, "TWD", { scope: "myShare", uid: "a", memberOrder: ["a", "b"] });
+      expect(result.map(item => [item.category, item.total])).toEqual([["food", 400]]);
+    });
+
+    it("我先付的：算自己付出去的整筆", () => {
+      const result = categoryTotals(shared, "TWD", { scope: "myPaid", uid: "a" });
+      expect(result.map(item => [item.category, item.total])).toEqual([["stay", 300]]);
+    });
+  });
 });

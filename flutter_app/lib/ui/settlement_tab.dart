@@ -313,6 +313,10 @@ class _SettlementTabState extends ConsumerState<SettlementTab> {
                   ref.watch(expensesProvider(task.id)).value ??
                   const <Expense>[],
               currency: result.currency,
+              uid: uid,
+              memberOrder: [
+                for (final m in members.value ?? const <TaskMember>[]) m.uid,
+              ],
             ),
 
             const SizedBox(height: 24),

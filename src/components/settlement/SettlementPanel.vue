@@ -276,7 +276,12 @@ function copySettlement() {
       </div>
     </section>
 
-    <CategoryChart :expenses="expenses" :currency="settlement.currency" />
+    <CategoryChart
+      :expenses="expenses"
+      :currency="settlement.currency"
+      :uid="currentUid"
+      :member-order="members.map(member => member.uid)"
+    />
   </div>
 </template>
 

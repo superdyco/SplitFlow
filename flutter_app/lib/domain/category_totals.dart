@@ -23,17 +23,45 @@ class CategoryTotal {
   });
 }
 
+/// 各分類要算誰的錢。
+enum CategoryScope {
+  /// 整趟旅程的支出，不分是誰的。
+  all,
+
+  /// 我該分攤的那一份 —— 這趟旅行真正花在我身上的錢。
+  myShare,
+
+  /// 我先付出去的整筆，之後別人會還。
+  myPaid,
+}
+
 /// 金額相同時的次要排序依據，讓結果不會因為輸入順序而跳動。
 int _categoryOrder(ExpenseCategory category) =>
     expenseCategories.indexWhere((meta) => meta.value == category);
 
-List<CategoryTotal> categoryTotals(List<Expense> expenses, String baseCurrency) {
+/// `myShare` 走 `baseSplitsOf`，跟結算同一個函式 —— 餘數分給誰看
+/// `memberOrder`，自己另算會跟結算頁「每個人的收支」差幾分錢。
+List<CategoryTotal> categoryTotals(
+  List<Expense> expenses,
+  String baseCurrency, {
+  CategoryScope scope = CategoryScope.all,
+  String uid = '',
+  List<String> memberOrder = const [],
+}) {
   final totals = <ExpenseCategory, int>{};
   var sum = 0;
 
   for (final expense in expenses) {
-    final amount = baseAmountOf(expense, baseCurrency);
-    if (amount == null) continue;
+    final baseAmount = baseAmountOf(expense, baseCurrency);
+    if (baseAmount == null) continue;
+    final amount = switch (scope) {
+      CategoryScope.all => baseAmount,
+      CategoryScope.myPaid => expense.paidBy == uid ? baseAmount : 0,
+      CategoryScope.myShare =>
+        baseSplitsOf(expense, baseAmount, memberOrder)[uid] ?? 0,
+    };
+    // 跟我無關的支出不要留下一個 0 元的分類。全部模式照舊，0 元的也列。
+    if (scope != CategoryScope.all && amount == 0) continue;
     totals[expense.category] = (totals[expense.category] ?? 0) + amount;
     sum += amount;
   }
