@@ -18,7 +18,7 @@ function expense(
 }
 
 describe("groupExpensesByDate", () => {
-  it("同一天的收在一組，日期新的組排前面", () => {
+  it("同一天的收在一組，日期舊的組排前面", () => {
     const groups = groupExpensesByDate(
       [
         expense("a", "2026-03-01", 10000),
@@ -27,8 +27,8 @@ describe("groupExpensesByDate", () => {
       ],
       "TWD"
     );
-    expect(groups.map(group => group.date)).toEqual(["2026-03-05", "2026-03-01"]);
-    expect(groups[0].expenses.map(item => item.id)).toEqual(["b", "c"]);
+    expect(groups.map(group => group.date)).toEqual(["2026-03-01", "2026-03-05"]);
+    expect(groups[1].expenses.map(item => item.id)).toEqual(["b", "c"]);
   });
 
   it("每組帶當天的筆數與小計", () => {
@@ -41,8 +41,7 @@ describe("groupExpensesByDate", () => {
   });
 
   it("組內維持傳進來的順序，不重新排", () => {
-    // 列表本身已經用 compareExpenses 排過（同一天後記的在前），
-    // 這裡再排一次只會把那個順序弄掉。
+    // 呼叫端已經排好，這裡再排一次只會把那個順序弄掉。
     const groups = groupExpensesByDate(
       [expense("late", "2026-03-05", 100), expense("early", "2026-03-05", 200)],
       "TWD"

@@ -181,7 +181,8 @@ const memberNames = computed(() =>
 
 const expenseGroups = computed(() =>
   groupExpensesByDate(
-    expenseState.expenses.value,
+    // 列表是新到舊排好的；反過來餵，每天裡面也變成由早到晚。
+    [...expenseState.expenses.value].reverse(),
     taskState.task.value?.defaultCurrency || "TWD"
   )
 );

@@ -22,8 +22,8 @@ export interface ExpenseGroup {
 }
 
 /**
- * 傳進來的順序就是組內的順序，不重新排 —— 列表已經用 `compareExpenses`
- * 排過（同一天後記的在前），這裡再排一次只會把那個順序弄掉。
+ * 傳進來的順序就是組內的順序，不重新排 —— 呼叫端已經排好（任務頁傳的是
+ * 由舊到新），這裡再排一次只會把那個順序弄掉。
  */
 export function groupExpensesByDate(expenses: Expense[], baseCurrency: string): ExpenseGroup[] {
   const groups = new Map<string, ExpenseGroup>();
@@ -45,5 +45,6 @@ export function groupExpensesByDate(expenses: Expense[], baseCurrency: string): 
     else group.total += amount;
   }
 
-  return [...groups.values()].sort((a, b) => b.date.localeCompare(a.date));
+  // 日期舊的在前，跟旅程順著看。
+  return [...groups.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
