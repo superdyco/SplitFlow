@@ -31,7 +31,7 @@ import {
   rateInputError
 } from "@/utils/currency";
 import { firebaseErrorMessage, required } from "@/utils/firestore";
-import { expenseDate, expenseTime, nowTimeInput, todayInput } from "@/utils/expenseDate";
+import { expenseDate, expenseTime, todayInput } from "@/utils/expenseDate";
 import { repeatFieldsOf } from "@/utils/repeatExpense";
 import { settleWrite } from "@/utils/offlineWrite";
 import { nudgeSticky } from "@/utils/stickyNudge";
@@ -110,7 +110,8 @@ const date = ref(todayInput());
  * 消費發生的時間，選填。新增時預設「現在」—— 多數人是當場記帳，
  * 而且看得到預設值才知道有這個欄位；補記昨天的人自己改掉或清空就好。
  */
-const time = ref(nowTimeInput());
+// 時間選填，預設留空 —— 帶入「現在」等於替使用者編一個時間。
+const time = ref("");
 const paidBy = ref(uid);
 const splitMode = ref<SplitMode>("even");
 const splitMemberIds = ref<string[]>([]);
@@ -729,7 +730,10 @@ onMounted(load);
                 <input v-model="date" type="date" class="input" />
               </label>
               <label class="field time">
-                <span class="label">時間（選填）</span>
+                <span class="label">
+                  時間（選填）
+                  <button v-if="time" type="button" class="link" @click.prevent="time = ''">清除</button>
+                </span>
                 <input v-model="time" type="time" class="input" />
               </label>
             </div>

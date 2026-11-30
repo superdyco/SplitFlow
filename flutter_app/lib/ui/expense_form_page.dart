@@ -80,7 +80,8 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
   ExpenseCategory _category = defaultCategory;
   String _currency = 'TWD';
   String _date = todayInput();
-  String _time = nowTimeInput();
+  // 時間選填，預設留空 —— 帶入「現在」等於替使用者編一個時間。
+  String _time = '';
 
   Weather? _weather;
   bool _weatherLoading = false;
@@ -834,7 +835,12 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
                                 onPressed: () async {
                                   final picked = await showTimePicker(
                                     context: context,
-                                    initialTime: TimeOfDay.now(),
+                                    initialTime: _time.isEmpty
+                                        ? TimeOfDay.now()
+                                        : TimeOfDay(
+                                            hour: int.parse(_time.substring(0, 2)),
+                                            minute: int.parse(_time.substring(3, 5)),
+                                          ),
                                   );
                                   if (picked != null) {
                                     setState(() => _time =
@@ -843,7 +849,7 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
                                     _refreshWeather();
                                   }
                                 },
-                                child: Text(_time.isEmpty ? '沒記時間' : _time),
+                                child: Text(_time.isEmpty ? '時間（選填）' : _time),
                               ),
                             ),
                             if (_time.isNotEmpty)
