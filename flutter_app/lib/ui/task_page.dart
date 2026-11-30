@@ -571,7 +571,11 @@ class _ExpensesTabState extends ConsumerState<_ExpensesTab> {
             for (final m in members.value ?? const <TaskMember>[])
               m.uid: memberDisplayName(m),
           };
-          final groups = groupExpensesByDate(list, task.defaultCurrency);
+          // 列表是新到舊排好的；反過來餵，每天裡面也變成由早到晚。
+          final groups = groupExpensesByDate(
+            list.reversed.toList(),
+            task.defaultCurrency,
+          );
 
           final uid = ref.watch(authStateProvider).value?.uid ?? '';
           final isAdmin = task.ownerId == uid || task.adminIds.contains(uid);

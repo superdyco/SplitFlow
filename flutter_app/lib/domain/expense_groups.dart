@@ -36,8 +36,8 @@ class _Building {
   _Building(this.date);
 }
 
-/// 傳進來的順序就是組內的順序，不重新排 —— 列表已經用 `compareExpenses`
-/// 排過（同一天後記的在前），這裡再排一次只會把那個順序弄掉。
+/// 傳進來的順序就是組內的順序，不重新排 —— 呼叫端已經排好（任務頁傳的是
+/// 由舊到新），這裡再排一次只會把那個順序弄掉。
 List<ExpenseGroup> groupExpensesByDate(
   List<Expense> expenses,
   String baseCurrency,
@@ -71,6 +71,7 @@ List<ExpenseGroup> groupExpensesByDate(
             hasUnconverted: group.hasUnconverted,
           ))
       .toList()
-    // 日期新的在前。字串比大小就夠了，"YYYY-MM-DD" 的字典序等於時間序。
-    ..sort((a, b) => b.date.compareTo(a.date));
+    // 日期舊的在前，跟旅程順著看。字串比大小就夠了，"YYYY-MM-DD" 的
+    // 字典序等於時間序。
+    ..sort((a, b) => a.date.compareTo(b.date));
 }

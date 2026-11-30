@@ -171,16 +171,16 @@ void main() {
   });
 
   group('groupExpensesByDate', () {
-    test('同一天併成一組，日期新的在前', () {
+    test('同一天併成一組，日期舊的在前', () {
       final groups = groupExpensesByDate([
         expense(id: 'e1', date: '2026-06-14', amount: 100),
         expense(id: 'e2', date: '2026-06-15', amount: 200),
         expense(id: 'e3', date: '2026-06-14', amount: 300),
       ], 'TWD');
 
-      expect(groups.map((g) => g.date).toList(), ['2026-06-15', '2026-06-14']);
-      expect(groups[1].count, 2);
-      expect(groups[1].total, 400);
+      expect(groups.map((g) => g.date).toList(), ['2026-06-14', '2026-06-15']);
+      expect(groups[0].count, 2);
+      expect(groups[0].total, 400);
     });
 
     test('組內維持傳進來的順序，不重新排', () {
