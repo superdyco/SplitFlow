@@ -1,7 +1,7 @@
 import type { Timestamp } from "firebase/firestore";
 import type { ExpenseWeather } from "@/types/weather";
 
-export type ExpenseCategory = "food" | "transport" | "stay" | "ticket" | "shopping" | "other";
+export type ExpenseCategory = "food" | "transport" | "stay" | "ticket" | "sight" | "shopping" | "other";
 
 /** even：所有參與者均分。custom：每個人的金額由使用者自己填。 */
 export type SplitMode = "even" | "custom";
@@ -27,6 +27,7 @@ export const EXPENSE_CATEGORIES: ExpenseCategoryMeta[] = [
   { value: "transport", label: "交通", icon: "🚗" },
   { value: "stay", label: "住宿", icon: "🏨" },
   { value: "ticket", label: "門票", icon: "🎟️" },
+  { value: "sight", label: "景點", icon: "🏞️" },
   { value: "shopping", label: "購物", icon: "🛍️" },
   { value: "other", label: "其他", icon: "📦" }
 ];

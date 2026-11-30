@@ -284,7 +284,7 @@ service cloud.firestore {
           return data.title is string
             && data.title.size() > 0
             && data.title.size() <= 60
-            && data.category in ["food", "transport", "stay", "ticket", "shopping", "other"]
+            && data.category in ["food", "transport", "stay", "ticket", "sight", "shopping", "other"]
             && data.amount is int
             && data.amount > 0
             && data.currency is string

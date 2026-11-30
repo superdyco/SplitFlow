@@ -26,6 +26,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   transport: "交通",
   stay: "住宿",
   ticket: "門票",
+  sight: "景點",
   shopping: "購物",
   other: "其他"
 };

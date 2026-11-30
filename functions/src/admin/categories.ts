@@ -12,6 +12,7 @@ export const EXPENSE_CATEGORIES = [
   "transport",
   "stay",
   "ticket",
+  "sight",
   "shopping",
   "other"
 ] as const;

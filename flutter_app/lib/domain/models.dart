@@ -8,7 +8,7 @@ library;
 
 import 'package:flutter/material.dart';
 
-enum ExpenseCategory { food, transport, stay, ticket, shopping, other }
+enum ExpenseCategory { food, transport, stay, ticket, sight, shopping, other }
 
 /// 分類的顯示資料。順序就是選單的順序，也是金額相同時的次要排序依據。
 ///
@@ -33,6 +33,7 @@ const List<CategoryMeta> expenseCategories = [
     '門票',
     Icons.confirmation_number_outlined,
   ),
+  CategoryMeta(ExpenseCategory.sight, '景點', Icons.landscape_outlined),
   CategoryMeta(ExpenseCategory.shopping, '購物', Icons.shopping_bag_outlined),
   CategoryMeta(ExpenseCategory.other, '其他', Icons.inventory_2_outlined),
 ];

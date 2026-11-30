@@ -10,7 +10,7 @@ import { minorUnits, SUPPORTED_CURRENCIES } from "../amount.js";
 /** 跟收據上傳的 `MAX_UPLOAD_BYTES` 一樣。壓縮後正常是 200–400 KB。 */
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
-const CATEGORIES = ["food", "transport", "stay", "ticket", "shopping", "other"];
+const CATEGORIES = ["food", "transport", "stay", "ticket", "sight", "shopping", "other"];
 const TITLE_MAX = 60;
 /** 地址只拿來搜地點，不存進支出。長度擋在這裡是為了不讓一段亂碼變成搜尋字串。 */
 const ADDRESS_MAX = 200;
@@ -59,7 +59,7 @@ export const RECEIPT_INSTRUCTIONS = [
   "- date：YYYY-MM-DD。time：HH:MM，24 小時制。",
   "- merchant：店名，照收據上印的寫，不要翻譯。",
   "- address：收據上印的店家地址，照印的寫、不要翻譯；沒有印就回 null，不要從店名推測。",
-  "- category：從 food、transport、stay、ticket、shopping、other 挑最接近的一個。"
+  "- category：從 food、transport、stay、ticket、sight、shopping、other 挑最接近的一個。"
 ].join("\n");
 
 export interface ReceiptFields {
